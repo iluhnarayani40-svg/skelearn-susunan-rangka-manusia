@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12355b">
+<meta name="color-scheme" content="light">
+<title>SKELEARN – Aplikasi Susunan Rangka Manusia</title>
+
+<style>
+:root{
+  --navy:#12355b; --navy2:#1d4f86; --orange:#f28c28; --orange2:#c76a0c; --cream:#f6efe2; --paper:#ffffff;
+  --ink:#14233a; --muted:#566377; --line:#d6dde8; --ok:#1f8f4e; --okbg:#e3f5ea; --bad:#c0392b; --badbg:#fbe7e4;
+  --bonefill:#f3e7cc; --boneline:#a8946a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:#e9eef5}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--paper);display:flex;flex-direction:column;box-shadow:0 0 30px rgba(18,53,91,.12)}
+header.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top))}
+header.top h1{flex:1;margin:0;font-size:20px;line-height:1.2;font-weight:700;text-align:center}
+.ib{width:48px;height:48px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:grid;place-items:center}
+.ib:active{background:rgba(255,255,255,.28)}
+main{flex:1;padding:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h2{font-size:22px;line-height:1.25;margin:4px 0 10px;color:var(--navy)}
+h3{font-size:18px;margin:16px 0 6px;color:var(--navy)}
+p{margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;font-size:17px;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.or{background:var(--orange);border-color:var(--orange);color:#1b1206}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{min-height:48px;font-size:16px;padding:8px 14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.block{display:flex;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.mt{margin-top:14px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+em.lat,.lat{font-style:italic}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#dbe9fb;color:var(--navy)}
+.badge.ap{background:#ffe3c2;color:#7a3f00}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.note{background:var(--cream);border-left:5px solid var(--orange);border-radius:10px;padding:10px 12px;font-size:15px}
+.small{font-size:14px;color:var(--muted)}
+
+/* Beranda */
+.hero{background:linear-gradient(170deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 32px 32px}
+.hero .logo{width:112px;height:112px;margin:0 auto 6px;display:block}
+.hero h1{font-size:40px;letter-spacing:2px;margin:6px 0 0}
+.hero .sub{font-size:16px;opacity:.9;margin:0}
+.hero .tag{margin:14px auto 0;font-size:18px;font-weight:600;color:#ffd7a8;max-width:300px}
+.hero svg.sk{height:210px;width:auto;margin-top:12px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.home-body{padding:18px 16px 28px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 18px}
+.steps li{counter-increment:s;position:relative;padding:8px 8px 8px 48px;margin-bottom:6px;background:var(--cream);border-radius:12px;font-size:16px}
+.steps li:before{content:counter(s);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+
+/* Menu */
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:142px;padding:14px;border-radius:18px;border:2px solid var(--line);background:#fff;text-align:left;box-shadow:0 2px 0 var(--line)}
+.mcard:active{transform:translateY(2px);box-shadow:none}
+.mcard .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--navy);color:#fff}
+.mcard:nth-child(even) .ic{background:var(--orange);color:#1b1206}
+.mcard b{font-size:17px;line-height:1.2;color:var(--navy)}
+.mcard span.d{font-size:13px;color:var(--muted);line-height:1.3}
+.mcard.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}
+.bar{height:12px;border-radius:99px;background:#e1e8f2;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .3s}
+
+/* Skeleton svg */
+svg.skel{display:block;width:100%;height:auto;touch-action:manipulation}
+.bo{fill:none;stroke:var(--boneline);stroke-linecap:round;stroke-linejoin:round}
+.bi{fill:none;stroke:var(--bonefill);stroke-linecap:round;stroke-linejoin:round}
+.fl{fill:var(--bonefill);stroke:var(--boneline);stroke-width:1.5;stroke-linejoin:round}
+.dk{fill:#7c6c4a}
+.mat .ax .bi{stroke:#a9cdf5} .mat .ax .fl{fill:#a9cdf5}
+.mat .ap .bi{stroke:#ffc98a} .mat .ap .fl{fill:#ffc98a}
+.hs{cursor:pointer}
+.hs .hit{fill:transparent}
+.hs .dot{fill:var(--orange);stroke:#fff;stroke-width:2}
+.hs .halo{fill:var(--orange);opacity:.35;animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.hs.sel .dot{fill:var(--navy);stroke:var(--orange);stroke-width:3}
+.hs.seen .dot{fill:#2a9d8f}
+.hs.sel .halo{display:none}
+@keyframes pulse{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hs .halo{animation:none}.bar>i{transition:none}}
+.skwrap{background:linear-gradient(#f9fbfe,#eef3f9);border:2px solid var(--line);border-radius:18px;padding:8px 0}
+.skwrap svg.skel{max-width:330px;margin:0 auto}
+.seg{display:flex;background:#e1e8f2;border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:48px;border:0;border-radius:11px;background:transparent;font-weight:700;color:var(--navy);font-size:16px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+
+/* Bottom sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;pointer-events:none}
+.sheet>div{pointer-events:auto;width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;border:2px solid var(--navy);border-bottom:0;box-shadow:0 -8px 28px rgba(18,53,91,.28);padding:14px 16px calc(14px + env(safe-area-inset-bottom));animation:up .22s ease-out;max-height:68vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0;font-size:22px}
+.sheet .la{font-size:22px;font-style:italic;color:var(--orange2);font-weight:700;margin:0}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:2px 10px;margin:10px 0;font-size:15px}
+.kv dt{font-weight:700;color:var(--navy)} .kv dd{margin:0}
+.x{position:absolute;right:10px;top:10px}
+.x.ib{background:#e9eef5;color:var(--navy);width:44px;height:44px}
+
+/* Kamus */
+.search{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font:inherit;font-size:17px}
+.search:focus{border-color:var(--navy);outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:44px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--navy);font-size:15px}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.li{border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff;overflow:hidden}
+.li>button.h{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;padding:8px 12px;background:#fff;border:0}
+.li .l1{font-style:italic;font-weight:700;color:var(--navy);font-size:17px;display:block}
+.li .l2{font-size:14px;color:var(--muted);display:block}
+.li .star{margin-left:auto;font-size:22px;color:var(--orange)}
+.li .dt{padding:0 12px 12px;background:#fbfcfe;border-top:1px dashed var(--line)}
+
+/* Flashcard */
+.fc{perspective:1000px;margin:6px 0 12px}
+.fc button.face{position:relative;width:100%;min-height:290px;border:0;background:none;padding:0;transform-style:preserve-3d;transition:transform .45s}
+.fc.flip button.face{transform:rotateY(180deg)}
+.fc .side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:3px solid var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center}
+.fc .front{background:#fff}
+.fc .back{background:var(--navy);color:#fff;transform:rotateY(180deg)}
+.fc .big{font-size:30px;font-weight:800;line-height:1.15}
+.fc .back .big{font-style:italic;color:#ffd7a8}
+.fc .hint{font-size:14px;opacity:.8}
+.fc .mini{width:120px;height:150px}
+@media (prefers-reduced-motion:reduce){.fc button.face{transition:none}}
+.cnt{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--navy);margin-bottom:6px}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#d6dde8}
+.dots i.h{background:var(--ok)} .dots i.u{background:var(--bad)} .dots i.c{outline:3px solid var(--orange)}
+
+/* Kuis */
+.opt{display:block;width:100%;text-align:left;min-height:54px;padding:10px 14px;margin-bottom:8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:600}
+.opt:active{background:#eef3f9}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.fb{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)} .fb.no{background:var(--badbg);border:2px solid var(--bad)}
+.qhead{display:flex;justify-content:space-between;font-weight:700;color:var(--navy);margin-bottom:6px}
+.qtype{display:inline-block;font-size:13px;font-weight:700;background:#ffe3c2;color:#7a3f00;border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.mi{min-height:52px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:15px;text-align:center;line-height:1.2}
+.mi.sel{border-color:var(--navy);background:#dbe9fb}
+.mi.paired{color:#fff;border-color:transparent}
+.mi.good{outline:3px solid var(--ok)} .mi.bad2{outline:3px solid var(--bad)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:14px}
+.lab{touch-action:none;user-select:none;-webkit-user-select:none;min-height:46px;padding:8px 14px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;font-style:italic;font-size:16px;display:inline-flex;align-items:center;border:2px solid var(--navy)}
+.lab.sel{background:var(--orange);border-color:var(--orange);color:#1b1206}
+.ghost{position:fixed;z-index:99;pointer-events:none;opacity:.92;transform:translate(-50%,-120%);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.mk circle{fill:#fff;stroke:var(--navy);stroke-width:2.5}
+.mk text{font-weight:800;fill:var(--navy);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mk.has circle{fill:var(--orange);stroke:var(--orange2)} .mk.has text{fill:#1b1206}
+.mk.good circle{fill:var(--ok);stroke:var(--ok)} .mk.good text{fill:#fff}
+.mk.bad circle{fill:var(--bad);stroke:var(--bad)} .mk.bad text{fill:#fff}
+.mk.drop circle{stroke:var(--orange);stroke-width:4}
+.legend{display:grid;gap:6px;margin:8px 0}
+.legend button{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;text-align:left;font-size:16px}
+.legend b{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}
+.legend .v{font-style:italic;font-weight:700}
+.legend .ok{border-color:var(--ok);background:var(--okbg)} .legend .no{border-color:var(--bad);background:var(--badbg)}
+
+/* Hasil */
+.score{text-align:center;padding:18px;border-radius:22px;background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff}
+.score .n{font-size:72px;font-weight:800;line-height:1}
+.score .s{font-size:16px;opacity:.9}
+.pill{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:99px;font-weight:700}
+.pill.ok{background:var(--ok)} .pill.no{background:var(--orange);color:#1b1206}
+.rv{border-left:6px solid var(--line);padding:8px 10px;margin-bottom:8px;background:#fbfcfe;border-radius:8px;font-size:15px}
+.rv.ok{border-color:var(--ok)} .rv.no{border-color:var(--bad)}
+textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:14px;padding:10px;font:inherit;font-size:16px}
+textarea:focus{border-color:var(--navy);outline:none}
+.tree{font-size:15px}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:3px solid var(--orange)}
+.tree li{margin:4px 0;padding-left:6px}
+.tree>li{margin-bottom:10px}
+.pgdots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.pgdots i{width:12px;height:12px;border-radius:50%;background:#cbd6e5}.pgdots i.on{background:var(--navy)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:#14233a;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:88%;text-align:center}
+details.acc{border:2px solid var(--line);border-radius:14px;margin-bottom:8px;padding:2px 12px;background:#fff}
+details.acc summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--navy);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app" class="screen"></div>
+<script>
+"use strict";
+/* ========================= DATA TULANG (25) ========================= */
+const BONES=[
+{id:"cranium",lat:"Cranium",idn:"Tengkorak",g:"ax",p:"KRA-ni-um",
+ loc:"Bagian atas kepala; membungkus otak.",fn:"Melindungi otak dan organ indera, serta tempat melekat otot kepala.",
+ pts:[["f",150,36],["b",150,36]]},
+{id:"mandibula",lat:"Mandibula",idn:"Tulang rahang bawah",g:"ax",p:"man-DI-bu-la",
+ loc:"Bagian bawah wajah.",fn:"Tempat gigi bawah dan penggerak rahang untuk mengunyah dan berbicara; satu-satunya tulang tengkorak yang dapat bergerak.",
+ pts:[["f",150,85]]},
+{id:"cervicales",lat:"Vertebrae cervicales",idn:"Ruas tulang leher (7 ruas)",g:"ax",p:"ver-te-BRE ser-wi-KA-les",
+ loc:"Leher, tepat di bawah tengkorak.",fn:"Menopang kepala dan memungkinkan kepala bergerak (ruas pertama disebut atlas, ruas kedua aksis).",
+ pts:[["f",150,107],["b",150,107]]},
+{id:"thoracicae",lat:"Vertebrae thoracicae",idn:"Ruas tulang punggung (12 ruas)",g:"ax",p:"ver-te-BRE to-ra-SI-se",
+ loc:"Punggung bagian atas sampai tengah; bersendi dengan tulang rusuk.",fn:"Tempat melekat tulang rusuk, membentuk dinding belakang rongga dada, dan melindungi sumsum tulang belakang.",
+ pts:[["b",150,152]]},
+{id:"lumbales",lat:"Vertebrae lumbales",idn:"Ruas tulang pinggang (5 ruas)",g:"ax",p:"ver-te-BRE lum-BA-les",
+ loc:"Punggung bawah (pinggang), di antara tulang rusuk dan tulang kelangkang.",fn:"Menopang beban tubuh bagian atas; ruas-ruasnya paling besar dan kuat.",
+ pts:[["f",150,224],["b",150,224]]},
+{id:"sacrum",lat:"Os sacrum",idn:"Tulang kelangkang",g:"ax",p:"os SA-krum",
+ loc:"Di bawah ruas pinggang, terjepit di antara dua tulang pinggul.",fn:"Gabungan 5 ruas yang menyatu; membentuk dinding belakang panggul dan menyalurkan beban tubuh ke tungkai.",
+ pts:[["f",150,272],["b",150,270]]},
+{id:"coccygis",lat:"Os coccygis",idn:"Tulang ekor",g:"ax",p:"os kok-SI-gis",
+ loc:"Ujung paling bawah tulang belakang.",fn:"Tempat melekat otot dan ligamen dasar panggul.",
+ pts:[["b",150,305]]},
+{id:"costae",lat:"Costae",idn:"Tulang rusuk (12 pasang)",g:"ax",p:"KOS-te",
+ loc:"Dada; melengkung dari tulang belakang ke depan.",fn:"Melindungi jantung dan paru-paru serta membantu gerak pernapasan. Ada 7 pasang rusuk sejati, 3 pasang rusuk palsu, dan 2 pasang rusuk melayang.",
+ pts:[["f",118,176],["b",112,196]]},
+{id:"sternum",lat:"Sternum",idn:"Tulang dada",g:"ax",p:"STER-num",
+ loc:"Tengah depan dada.",fn:"Tempat melekat rusuk sejati dan pelindung jantung.",
+ pts:[["f",150,152]]},
+{id:"clavicula",lat:"Clavicula",idn:"Tulang selangka",g:"ap",p:"kla-WI-ku-la",
+ loc:"Bagian atas dada, antara tulang dada dan tulang belikat.",fn:"Menopang bahu dan menghubungkan lengan dengan rangka aksial.",
+ pts:[["f",120,112]]},
+{id:"scapula",lat:"Scapula",idn:"Tulang belikat",g:"ap",p:"SKA-pu-la",
+ loc:"Punggung bagian atas, di belakang rongga dada.",fn:"Tempat melekat otot bahu dan lengan; bersendi dengan humerus membentuk sendi bahu.",
+ pts:[["b",120,146]]},
+{id:"humerus",lat:"Humerus",idn:"Tulang lengan atas",g:"ap",p:"HU-me-rus",
+ loc:"Antara bahu dan siku.",fn:"Menopang gerak lengan; bersendi dengan tulang belikat (bahu) serta radius dan ulna (siku).",
+ pts:[["f",88,178],["b",88,178]]},
+{id:"radius",lat:"Radius",idn:"Tulang pengumpil",g:"ap",p:"RA-di-us",
+ loc:"Lengan bawah, sisi ibu jari.",fn:"Memutar lengan bawah dan membentuk bagian utama sendi pergelangan tangan.",
+ pts:[["f",62,312],["b",62,312]]},
+{id:"ulna",lat:"Ulna",idn:"Tulang hasta",g:"ap",p:"UL-na",
+ loc:"Lengan bawah, sisi jari kelingking.",fn:"Membentuk sendi siku bersama humerus dan menopang lengan bawah.",
+ pts:[["f",80,272],["b",80,272]]},
+{id:"carpi",lat:"Ossa carpi",idn:"Tulang pergelangan tangan (8 tulang)",g:"ap",p:"OS-sa KAR-pi",
+ loc:"Antara lengan bawah dan telapak tangan.",fn:"Memberi kelenturan gerak pergelangan tangan.",
+ pts:[["f",66,349],["b",66,349]]},
+{id:"metacarpi",lat:"Ossa metacarpi",idn:"Tulang telapak tangan (5 tulang)",g:"ap",p:"OS-sa me-ta-KAR-pi",
+ loc:"Telapak tangan, di antara pergelangan dan jari.",fn:"Membentuk kerangka telapak tangan dan tempat melekat jari.",
+ pts:[["f",62,374],["b",62,374]]},
+{id:"phalanges",lat:"Phalanges",idn:"Tulang jari (tangan dan kaki)",g:"ap",p:"fa-LAN-ges",
+ loc:"Jari tangan dan jari kaki; tiap jari 3 ruas (ibu jari 2 ruas).",fn:"Memungkinkan menggenggam dan memegang pada tangan, serta menjaga keseimbangan pada kaki.",
+ pts:[["f",60,404],["b",60,404]]},
+{id:"coxae",lat:"Os coxae",idn:"Tulang pinggul (tulang panggul)",g:"ap",p:"os KOK-se",
+ loc:"Sisi kiri dan kanan panggul.",fn:"Gabungan ilium, ischium, dan pubis; membentuk gelang panggul, menopang organ perut bagian bawah, dan bersendi dengan femur.",
+ pts:[["f",112,268],["b",112,268]]},
+{id:"femur",lat:"Femur",idn:"Tulang paha",g:"ap",p:"FE-mur",
+ loc:"Paha, antara pinggul dan lutut.",fn:"Tulang terpanjang dan terkuat dalam tubuh; menopang berat badan dan gerak tungkai.",
+ pts:[["f",123,370],["b",123,370]]},
+{id:"patella",lat:"Patella",idn:"Tempurung lutut",g:"ap",p:"pa-TEL-la",
+ loc:"Bagian depan sendi lutut.",fn:"Melindungi sendi lutut dan memperkuat kerja otot paha depan.",
+ pts:[["f",131,450]]},
+{id:"tibia",lat:"Tibia",idn:"Tulang kering",g:"ap",p:"TI-bi-a",
+ loc:"Tungkai bawah, sisi dalam (depan).",fn:"Menopang sebagian besar berat tubuh pada tungkai bawah.",
+ pts:[["f",134,490],["b",134,490]]},
+{id:"fibula",lat:"Fibula",idn:"Tulang betis",g:"ap",p:"FI-bu-la",
+ loc:"Tungkai bawah, sisi luar.",fn:"Tempat melekat otot dan menstabilkan pergelangan kaki; tidak menanggung beban utama.",
+ pts:[["f",118,520],["b",118,520]]},
+{id:"tarsi",lat:"Ossa tarsi",idn:"Tulang pangkal kaki (7 tulang)",g:"ap",p:"OS-sa TAR-si",
+ loc:"Pergelangan sampai pangkal telapak kaki.",fn:"Menopang berat tubuh dan menyalurkannya ke telapak kaki.",
+ pts:[["f",126,560]]},
+{id:"metatarsi",lat:"Ossa metatarsi",idn:"Tulang telapak kaki (5 tulang)",g:"ap",p:"OS-sa me-ta-TAR-si",
+ loc:"Telapak kaki, di antara pangkal kaki dan jari kaki.",fn:"Membentuk lengkung kaki dan membantu berjalan serta berdiri.",
+ pts:[["f",126,579]]},
+{id:"calcaneus",lat:"Os calcaneus",idn:"Tulang tumit",g:"ap",p:"os kal-KA-ne-us",
+ loc:"Bagian belakang telapak kaki (tumit).",fn:"Tulang pangkal kaki terbesar; menahan beban saat berdiri dan tempat melekat tendon Achilles.",
+ pts:[["b",126,563]]}
+];
+const BY={};BONES.forEach(b=>BY[b.id]=b);
+const GN={ax:"Rangka aksial",ap:"Rangka apendikular"};
+
+/* ========================= GAMBAR RANGKA (SVG) ========================= */
+const bone=(d,w)=>`<path class="bo" d="${d}" stroke-width="${w+3}"/><path class="bi" d="${d}" stroke-width="${w}"/>`;
+const knob=(x,y,r)=>`<circle class="fl" cx="${x}" cy="${y}" r="${r}"/>`;
+const mirror=s=>`<g transform="translate(300,0) scale(-1,1)">${s}</g>`;
+function ribs(){let s="";for(let i=0;i<10;i++){const y=122+i*9.5,w=[36,40,42,43,42,40,37,32,28,24][i];s+=bone(`M146,${y} Q${150-w-2},${y-5} ${150-w},${y+12}`,3.5);}return s;}
+function lumbar(){let s="";for(let i=0;i<5;i++)s+=`<rect class="fl" x="142" y="${198+i*11}" width="16" height="9" rx="3"/>`;return s;}
+function armLeft(){
+  let s=bone("M96,120 L80,236",9)+knob(96,120,7)+knob(80,238,6);
+  s+=bone("M76,242 L58,338",5.5)+bone("M85,242 L74,340",5.5)+knob(76,242,4);
+  s+=`<rect class="fl" x="52" y="342" width="28" height="14" rx="6"/>`;
+  [["M56,360 L50,386"],["M62,360 L60,388"],["M69,360 L69,388"],["M75,359 L77,384"],["M54,357 L42,376"]].forEach(a=>s+=bone(a[0],3));
+  [["M50,389 L48,412"],["M60,391 L59,420"],["M69,391 L70,418"],["M77,386 L80,408"],["M42,379 L36,396"]].forEach(a=>s+=bone(a[0],2.4));
+  return s;}
+function pelvisLeft(){
+  return `<path class="fl" d="M148,262 Q128,236 106,248 Q92,258 100,282 Q108,300 124,304 Q134,300 140,292 L148,284Z"/><ellipse cx="122" cy="288" rx="6" ry="8" fill="#e7edf5" stroke="#a8946a" stroke-width="1.2"/>`;}
+function legLeft(view){
+  let s=bone("M118,298 L129,438",12)+knob(122,294,9)+knob(130,440,10);
+  s+=bone("M133,456 L134,548",9)+knob(133,458,10)+knob(134,548,7);
+  s+=bone("M121,462 L119,544",5);
+  if(view==="f"){
+    s+=`<circle class="fl" cx="131" cy="450" r="8"/>`;
+    s+=`<rect class="fl" x="112" y="552" width="28" height="16" rx="6"/>`;
+    [112,119,126,133,140].forEach((x,i)=>{s+=bone(`M${x-(4-i)*0.8},570 L${x-(4-i)*1.4},586`,3)+bone(`M${x-(4-i)*1.4},588 L${x-(4-i)*1.7},596`,2.4);});
+  }else{
+    s+=`<ellipse class="fl" cx="126" cy="562" rx="11" ry="14"/><path class="bo" d="M122,572 Q126,578 130,572" stroke-width="2"/>`;
+  }
+  return s;}
+function skullFront(){
+  return `<ellipse class="fl" cx="150" cy="44" rx="30" ry="34"/><ellipse class="dk" cx="139" cy="46" rx="7" ry="6"/><ellipse class="dk" cx="161" cy="46" rx="7" ry="6"/><path class="dk" d="M150,54 L146,64 L154,64Z"/>`+bone("M127,68 Q130,94 150,96 Q170,94 173,68",7);}
+function skullBack(){
+  return `<ellipse class="fl" cx="150" cy="44" rx="30" ry="34"/><path class="bo" d="M132,50 Q150,60 168,50" stroke-width="1.5"/><path class="bo" d="M150,12 L150,50" stroke-width="1.2"/>`;}
+function neck(){let s="";for(let i=0;i<3;i++)s+=`<rect class="fl" x="144" y="${99+i*5.6}" width="12" height="4.6" rx="2"/>`;return s;}
+function sacrum(){return `<path class="fl" d="M138,252 L162,252 L156,288 L150,296 L144,288Z"/>`;}
+function skelBody(view){
+  const ax=[],ap=[];
+  if(view==="f"){
+    ax.push(skullFront(),neck(),`<path class="fl" d="M141,118 L159,118 L157,150 L155,188 L150,194 L145,188 L143,150Z"/>`,lumbar(),sacrum());
+    const rl=ribs();ax.push(rl,mirror(rl));
+    ap.push(bone("M148,116 Q125,108 98,114",6),mirror(bone("M148,116 Q125,108 98,114",6)));
+    ap.push(pelvisLeft(),mirror(pelvisLeft()),bone("M141,298 L159,298",5));
+  }else{
+    ax.push(skullBack(),neck());
+    let th="";for(let i=0;i<12;i++)th+=`<rect class="fl" x="144" y="${116+i*6.3}" width="12" height="5" rx="2"/>`;
+    ax.push(th,lumbar(),sacrum(),`<path class="fl" d="M146,296 L154,296 L150,313Z"/>`);
+    const rl=ribs();ax.push(rl,mirror(rl));
+    const sc=`<path class="fl" d="M144,124 L108,120 Q99,122 101,130 L119,172 Q126,176 135,168Z"/><path class="bo" d="M102,125 L135,148" stroke-width="2"/>`;
+    ap.push(sc,mirror(sc));
+    ap.push(pelvisLeft(),mirror(pelvisLeft()));
+  }
+  const limbs=armLeft()+pelvisLeft().slice(0,0)+legLeft(view);
+  ap.push(limbs,mirror(limbs));
+  return `<g class="ax">${ax.join("")}</g><g class="ap">${ap.join("")}</g>`;
+}
+function hotspots(view,sel,seen){
+  let s="";
+  BONES.forEach(b=>b.pts.forEach(p=>{if(p[0]!==view)return;
+    s+=`<g class="hs${sel===b.id?" sel":""}${seen&&seen.includes(b.id)?" seen":""}" data-bone="${b.id}" role="button" tabindex="0" aria-label="${b.idn}, ${b.lat}"><circle class="hit" cx="${p[1]}" cy="${p[2]}" r="19"/><circle class="halo" cx="${p[1]}" cy="${p[2]}" r="9"/><circle class="dot" cx="${p[1]}" cy="${p[2]}" r="7.5"/></g>`;}));
+  return s;}
+function skel(view,opts={}){
+  const vb=opts.vb||"0 0 300 600";
+  return `<svg class="skel ${opts.cls||""}" viewBox="${vb}" role="img" aria-label="Gambar rangka manusia tampak ${view==="f"?"depan":"belakang"}" ${opts.id?`id="${opts.id}"`:""}>${skelBody(view)}${opts.extra||""}</svg>`;
+}
+const LOGO=`<svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Logo SKELEARN"><circle cx="60" cy="60" r="56" fill="#fff"/><circle cx="60" cy="60" r="56" fill="none" stroke="#f28c28" stroke-width="5"/><g transform="rotate(-38 60 60)"><path d="M26,52 a10,10 0 1 1 8,-14 L86,38 a10,10 0 1 1 8,14 L94,68 a10,10 0 1 1 -8,14 L34,82 a10,10 0 1 1 -8,-14Z" fill="#f3e7cc" stroke="#12355b" stroke-width="4" stroke-linejoin="round"/><rect x="34" y="50" width="52" height="20" fill="#f3e7cc"/><path d="M34,50 L86,50 M34,70 L86,70" stroke="#12355b" stroke-width="4"/></g><text x="60" y="108" text-anchor="middle" font-size="0" fill="none"> </text></svg>`;
+
+/* ========================= STATE ========================= */
+const KEY="skelearn_v1";
+let S={cards:{},mine:[],seen:[],hist:[],refl:null};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200);}
+
+/* Audio pelafalan (suara bawaan perangkat) */
+function speak(b){
+  if(!("speechSynthesis" in window)){toast("Audio tidak tersedia di perangkat ini. Baca petunjuk pelafalan di bawah nama Latin.");return;}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(b.lat.replace(/^Os /,"os ").replace(/^Ossa /,"ossa "));
+    const v=speechSynthesis.getVoices();
+    const vo=v.find(x=>/^la/i.test(x.lang))||v.find(x=>/^it/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang));
+    if(vo){u.voice=vo;u.lang=vo.lang;}else u.lang="it-IT";
+    u.rate=.8;speechSynthesis.speak(u);
+  }catch(e){toast("Audio tidak dapat diputar.");}
+}
+if("speechSynthesis" in window)try{speechSynthesis.getVoices();}catch(e){}
+
+/* ========================= ROUTER ========================= */
+const app=$("#app");
+const TITLES={menu:"Menu Utama",materi:"Materi Susunan Rangka",peta:"Peta Rangka Interaktif",kamus:"Kamus Istilah Latin",flash:"Flashcard Latin",kuis:"Kuis dan Evaluasi",hasil:"Hasil dan Penutup",tentang:"Tentang dan Bantuan"};
+function route(){const h=(location.hash||"#/").replace(/^#\/?/,"").split("?")[0];return h||"beranda";}
+function go(p){if(route()===p)render();else location.hash="#/"+(p==="beranda"?"":p);}
+function shell(title,body,opt={}){
+  return `<header class="top"><button class="ib" data-act="back" aria-label="Kembali">←</button><h1>${title}</h1><button class="ib" data-act="home" aria-label="Menu Utama">⌂</button></header><main>${body}</main>`;
+}
+function render(){
+  const r=route();
+  const f={beranda:vBeranda,menu:vMenu,materi:vMateri,peta:vPeta,kamus:vKamus,flash:vFlash,kuis:vKuis,hasil:vHasil,tentang:vTentang}[r]||vBeranda;
+  closeSheet();
+  try{speechSynthesis&&speechSynthesis.cancel();}catch(e){}
+  f();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",render);
+
+/* ========================= BERANDA ========================= */
+function vBeranda(){
+  app.innerHTML=`<div class="hero">${LOGO}<h1>SKELEARN</h1><p class="sub">Aplikasi Susunan Rangka Manusia</p><p class="tag">Kenali tulangmu, kuasai istilah Latinnya</p>${skel("f",{cls:"sk",vb:"0 0 300 600"}).replace('class="skel sk"','class="skel sk" style="max-height:230px;width:auto;margin:12px auto 0"')}</div>
+  <div class="home-body"><button class="btn or block" style="min-height:60px;font-size:20px" data-go="menu">Mulai ▶</button>
+  <h3>Cara menggunakan</h3>
+  <ol class="steps"><li>Baca <b>Materi Susunan Rangka</b> sebagai pengantar.</li><li>Ketuk titik pada <b>Peta Rangka</b> dan catat 10 tulang beserta nama Latinnya.</li><li>Perdalam lewat <b>Kamus</b> dan <b>Flashcard</b>.</li><li>Kerjakan <b>Kuis Latihan</b>, lalu <b>Evaluasi Akhir</b>.</li><li>Lihat skor, ulangi bagian yang kurang, dan laporkan hasilnya kepada guru.</li></ol>
+  <p class="small">Untuk murid kelas XI (Fase F) · Biologi · UPT SMA Negeri 2 Luwu Utara. Aplikasi dapat dipakai tanpa internet.</p></div>`;
+}
+
+/* ========================= MENU ========================= */
+function vMenu(){
+  const n=S.seen.length,hf=Object.values(S.cards).filter(v=>v==="hafal").length;
+  const best=S.hist.filter(h=>h.mode==="eval").reduce((m,h)=>Math.max(m,h.score),null);
+  const items=[["materi","📖","Materi Susunan Rangka","Rangka aksial dan apendikular"],["peta","🦴","Peta Rangka Interaktif","Ketuk bagian rangka"],["kamus","🔤","Kamus Istilah Latin","Cari istilah + pelafalan"],["flash","🃏","Flashcard Latin","Latihan hafalan"],["kuis","✅","Kuis dan Evaluasi Akhir","Skor otomatis"]];
+  app.innerHTML=shell("Menu Utama",`<h2>Pilih menu belajar</h2>
+  <div class="menu">${items.map(i=>`<button class="mcard" data-go="${i[0]}"><span class="ic" aria-hidden="true">${i[1]}</span><b>${i[2]}</b><span class="d">${i[3]}</span></button>`).join("")}
+  <button class="mcard" data-go="tentang"><span class="ic" aria-hidden="true">ℹ️</span><b>Tentang / Bantuan</b><span class="d">Petunjuk &amp; info pengembang</span></button></div>
+  <h3>Progres belajarmu</h3>
+  <div class="card"><div class="cnt"><span>Tulang dibuka di peta</span><span>${n}/25</span></div><div class="bar"><i style="width:${n/25*100}%"></i></div>
+  <div class="cnt mt"><span>Flashcard “sudah hafal”</span><span>${hf}/25</span></div><div class="bar"><i style="width:${hf/25*100}%"></i></div>
+  <div class="cnt mt"><span>Skor Evaluasi Akhir terbaik</span><span>${best===null?"belum ada":best}</span></div></div>`);
+}
+
+/* ========================= MATERI ========================= */
+let MI=0;
+const MATERI=[
+{t:"Fungsi rangka",svg:"f",body:`<p>Rangka manusia dewasa tersusun dari kurang lebih <b>206 tulang</b>. Rangka memiliki beberapa fungsi:</p><ul><li><b>Menopang</b> dan menentukan bentuk tubuh.</li><li><b>Melindungi</b> organ penting (otak, jantung, paru-paru).</li><li><b>Tempat melekat otot</b> sehingga tubuh dapat bergerak.</li><li><b>Tempat pembentukan sel darah</b> di sumsum tulang merah.</li><li><b>Menyimpan mineral</b> seperti kalsium dan fosfor.</li></ul><div class="note">Mengapa istilah Latin? Nama Latin tulang dipakai di seluruh dunia oleh tenaga kesehatan, sehingga tidak ada salah paham antarnegara dan antarbahasa. Ini bekal penting jika kamu ingin melanjutkan ke bidang kesehatan.</div>`},
+{t:"Rangka aksial (± 80 tulang)",svg:"f",body:`<p>Rangka aksial adalah sumbu tubuh, yaitu <span class="badge">biru</span> pada gambar:</p><ul><li><b>Tengkorak</b> — <em class="lat">cranium</em> (tulang tempurung otak) dan tulang wajah, termasuk <em class="lat">mandibula</em>.</li><li><b>Tulang belakang</b> (<em class="lat">columna vertebralis</em>): 7 <em class="lat">vertebrae cervicales</em>, 12 <em class="lat">vertebrae thoracicae</em>, 5 <em class="lat">vertebrae lumbales</em>, <em class="lat">os sacrum</em>, dan <em class="lat">os coccygis</em>.</li><li><b>Tulang dada</b> — <em class="lat">sternum</em>.</li><li><b>Tulang rusuk</b> — <em class="lat">costae</em>, 12 pasang: 7 sejati, 3 palsu, 2 melayang.</li></ul>`},
+{t:"Rangka apendikular (± 126 tulang)",svg:"f",body:`<p>Rangka apendikular adalah rangka anggota gerak, yaitu <span class="badge ap">oranye</span> pada gambar:</p><ul><li><b>Gelang bahu</b>: <em class="lat">clavicula</em> dan <em class="lat">scapula</em>.</li><li><b>Lengan</b>: <em class="lat">humerus</em>, <em class="lat">radius</em>, <em class="lat">ulna</em>, <em class="lat">ossa carpi</em> (8), <em class="lat">ossa metacarpi</em> (5), <em class="lat">phalanges</em> (14).</li><li><b>Gelang panggul</b>: <em class="lat">os coxae</em> (gabungan ilium, ischium, pubis).</li><li><b>Tungkai</b>: <em class="lat">femur</em>, <em class="lat">patella</em>, <em class="lat">tibia</em>, <em class="lat">fibula</em>, <em class="lat">ossa tarsi</em> (7, termasuk <em class="lat">os calcaneus</em>), <em class="lat">ossa metatarsi</em> (5), <em class="lat">phalanges</em> (14).</li></ul>`},
+{t:"Ringkasan dan tugas",svg:null,body:`<h3 style="margin-top:0">Peta konsep</h3><ul class="tree"><li><b>Rangka manusia</b><ul><li><b>Aksial</b><ul><li>Tengkorak: <em class="lat">cranium, mandibula</em></li><li>Tulang belakang: <em class="lat">cervicales, thoracicae, lumbales, sacrum, coccygis</em></li><li>Dada: <em class="lat">costae, sternum</em></li></ul></li><li><b>Apendikular</b><ul><li>Gelang bahu: <em class="lat">clavicula, scapula</em></li><li>Lengan dan tangan: <em class="lat">humerus, radius, ulna, carpi, metacarpi, phalanges</em></li><li>Gelang panggul: <em class="lat">os coxae</em></li><li>Tungkai dan kaki: <em class="lat">femur, patella, tibia, fibula, tarsi, metatarsi, calcaneus</em></li></ul></li></ul></li></ul>
+<div class="note"><b>Tugas rangkuman:</b> salin peta konsep di atas ke buku catatanmu dengan kata-katamu sendiri, lalu tambahkan fungsi setiap kelompok tulang.</div>
+<p class="mt small">Tips: <em class="lat">os</em> = tulang (jamak: <em class="lat">ossa</em>); <em class="lat">costa</em> = rusuk; <em class="lat">clavicula</em> berarti “kunci kecil”; <em class="lat">patella</em> berarti “piring kecil”.</p>`}
+];
+function vMateri(){
+  const m=MATERI[MI],last=MI===MATERI.length-1;
+  app.innerHTML=shell("Materi Susunan Rangka",`<div class="pgdots" aria-hidden="true">${MATERI.map((_,i)=>`<i class="${i===MI?"on":""}"></i>`).join("")}</div>
+  <p class="small" style="text-align:center">Bagian ${MI+1} dari ${MATERI.length}</p><h2>${m.t}</h2>
+  ${m.svg?`<div class="skwrap mat" style="margin-bottom:12px"><div style="max-width:200px;margin:0 auto" class="mat">${skel("f",{vb:"0 0 300 600"})}</div></div>`:""}
+  ${m.body}
+  <div class="row mt"><button class="btn sec" data-act="mprev" ${MI===0?"disabled":""}>◀ Sebelumnya</button><button class="btn" data-act="mnext" ${last?"disabled":""}>Berikutnya ▶</button></div>
+  <div class="row mt"><button class="btn or" data-go="peta">Ke Peta Rangka</button><button class="btn sec" data-go="menu">Menu Utama</button></div>`);
+  $(".skwrap.mat")&&$(".skwrap.mat").classList.add("mat");
+}
+
+/* ========================= PETA ========================= */
+let PV="f",PSEL=null;
+function vPeta(){
+  app.innerHTML=shell("Peta Rangka",`<div class="seg" role="group" aria-label="Tampilan"><button data-act="pv" data-v="f" aria-pressed="${PV==="f"}">Tampak depan</button><button data-act="pv" data-v="b" aria-pressed="${PV==="b"}">Tampak belakang</button></div>
+  <p class="small" style="margin-top:-4px">Ketuk titik <b style="color:var(--orange2)">oranye</b> pada tulang. Titik <b style="color:#2a9d8f">hijau</b> = sudah kamu buka (${S.seen.length}/25).</p>
+  <div class="skwrap" id="skwrap">${skel(PV,{extra:`<g id="hsl">${hotspots(PV,PSEL,S.seen)}</g>`})}</div>
+  <div class="note mt">Catat <b>10 tulang</b> beserta nama Latinnya di buku catatanmu. Simpan juga ke <b>daftar saya</b> di Kamus.</div>
+  <div class="row mt"><button class="btn sec" data-go="kamus">Ke Kamus</button><button class="btn sec" data-go="menu">Menu Utama</button></div>
+  <div id="spacer" style="height:0"></div>`);
+  if(PSEL){openSheet(PSEL);fitSheet(true);}
+}
+function fitSheet(scroll){
+  const sh=$("#sheet>div"),sp=$("#spacer");if(!sh||!sp)return;
+  sp.style.height=(sh.offsetHeight+16)+"px";
+  if(scroll){const h=$(".hs.sel");if(h){const r=h.getBoundingClientRect(),avail=window.innerHeight-sh.offsetHeight;
+    if(r.bottom>avail-12||r.top<70)window.scrollBy(0,r.top-avail/2);}}
+}
+function selectBone(id,fromKamus){
+  PSEL=id;
+  if(!S.seen.includes(id)){S.seen.push(id);save();}
+  const b=BY[id];
+  if(fromKamus&&!b.pts.some(p=>p[0]===PV))PV=b.pts[0][0];
+}
+function sheetHTML(id){
+  const b=BY[id],mine=S.mine.includes(id);
+  return `<div role="dialog" aria-label="Informasi tulang ${esc(b.idn)}" style="position:relative"><button class="ib x" data-act="closesheet" aria-label="Tutup">✕</button>
+  <span class="badge ${b.g==="ap"?"ap":""}">${GN[b.g]}</span><h3 style="margin-top:6px;padding-right:50px">${esc(b.idn)}</h3><p class="la">${esc(b.lat)}</p><p class="small" style="margin:0">Pelafalan: ${esc(b.p)}</p>
+  <dl class="kv"><dt>Letak</dt><dd>${esc(b.loc)}</dd><dt>Fungsi</dt><dd>${esc(b.fn)}</dd></dl>
+  <div class="row"><button class="btn sm" data-act="speak" data-b="${id}">🔊 Dengar</button><button class="btn sm sec" data-act="mine" data-b="${id}">${mine?"★ Di daftar saya":"☆ Simpan ke daftar saya"}</button></div></div>`;
+}
+function openSheet(id){
+  closeSheet();
+  const d=document.createElement("div");d.className="sheet";d.id="sheet";d.innerHTML=sheetHTML(id);document.body.appendChild(d);
+}
+function closeSheet(){const s=$("#sheet");if(s)s.remove();}
+
+/* ========================= KAMUS ========================= */
+let KF="all",KQ="",KOPEN=null;
+function vKamus(){
+  app.innerHTML=shell("Kamus Istilah Latin",`<label for="q" class="small">Cari nama Latin atau nama Indonesia</label>
+  <input id="q" class="search" type="search" placeholder="mis. femur atau tulang paha" value="${esc(KQ)}" autocomplete="off">
+  <div class="chips" role="group" aria-label="Filter"><button class="chip" data-act="kf" data-f="all" aria-pressed="${KF==="all"}">Semua</button><button class="chip" data-act="kf" data-f="ax" aria-pressed="${KF==="ax"}">Aksial</button><button class="chip" data-act="kf" data-f="ap" aria-pressed="${KF==="ap"}">Apendikular</button><button class="chip" data-act="kf" data-f="mine" aria-pressed="${KF==="mine"}">★ Daftar saya (${S.mine.length})</button></div>
+  <div id="klist"></div>
+  <div class="row mt"><button class="btn sec" data-go="peta">Ke Peta Rangka</button><button class="btn sec" data-go="flash">Ke Flashcard</button></div>
+  <div class="row mt"><button class="btn sec" data-go="menu">Menu Utama</button></div>`);
+  $("#q").addEventListener("input",e=>{KQ=e.target.value;kList();});
+  kList();
+}
+function kList(){
+  const q=KQ.trim().toLowerCase();
+  let L=[...BONES].sort((a,b)=>a.lat.localeCompare(b.lat));
+  if(KF==="ax"||KF==="ap")L=L.filter(b=>b.g===KF);
+  if(KF==="mine")L=L.filter(b=>S.mine.includes(b.id));
+  if(q)L=L.filter(b=>(b.lat+" "+b.idn).toLowerCase().includes(q));
+  $("#klist").innerHTML=L.length?L.map(b=>{const o=KOPEN===b.id;return `<div class="li"><button class="h" data-act="kopen" data-b="${b.id}" aria-expanded="${o}"><span><span class="l1">${esc(b.lat)}</span><span class="l2">${esc(b.idn)}</span></span>${S.mine.includes(b.id)?'<span class="star" aria-label="di daftar saya">★</span>':""}</button>${o?`<div class="dt"><p style="margin:8px 0 2px"><span class="badge ${b.g==="ap"?"ap":""}">${GN[b.g]}</span> <span class="small">Pelafalan: ${esc(b.p)}</span></p><dl class="kv"><dt>Letak</dt><dd>${esc(b.loc)}</dd><dt>Fungsi</dt><dd>${esc(b.fn)}</dd></dl><div class="row"><button class="btn sm" data-act="speak" data-b="${b.id}">🔊 Dengar</button><button class="btn sm sec" data-act="mine" data-b="${b.id}">${S.mine.includes(b.id)?"★ Hapus dari daftar":"☆ Simpan"}</button><button class="btn sm sec" data-act="showmap" data-b="${b.id}">Lihat di peta</button></div></div>`:""}</div>`;}).join(""):`<div class="note">${KF==="mine"?"Daftar istilah pribadimu masih kosong. Ketuk ☆ pada istilah untuk menyimpannya.":"Istilah tidak ditemukan."}</div>`;
+}
+
+/* ========================= FLASHCARD ========================= */
+let F=null;
+function buildDeck(filter){
+  let ids=BONES.map(b=>b.id);
+  if(filter==="ulang")ids=ids.filter(i=>S.cards[i]==="ulang");
+  if(filter==="belum")ids=ids.filter(i=>!S.cards[i]);
+  return shuffle(ids);
+}
+function vFlash(){
+  if(!F)F={filter:"all",deck:buildDeck("all"),i:0,flip:false,done:false};
+  const hf=Object.values(S.cards).filter(v=>v==="hafal").length,ul=Object.values(S.cards).filter(v=>v==="ulang").length;
+  let body=`<div class="chips" role="group" aria-label="Pilih kartu"><button class="chip" data-act="ff" data-f="all" aria-pressed="${F.filter==="all"}">Semua (25)</button><button class="chip" data-act="ff" data-f="ulang" aria-pressed="${F.filter==="ulang"}">Perlu diulang (${ul})</button><button class="chip" data-act="ff" data-f="belum" aria-pressed="${F.filter==="belum"}">Belum ditandai (${25-hf-ul})</button></div>`;
+  if(!F.deck.length){
+    body+=`<div class="note">Tidak ada kartu pada pilihan ini. Pilih kelompok kartu lain.</div>`;
+  }else if(F.done){
+    const h=F.deck.filter(i=>S.cards[i]==="hafal").length,u=F.deck.filter(i=>S.cards[i]==="ulang").length;
+    body+=`<div class="score" style="margin-bottom:12px"><div class="s">Kartu selesai!</div><div class="n">${h}/${F.deck.length}</div><div class="s">kartu “sudah hafal”</div></div><p>Perlu diulang: <b>${u}</b> kartu.</p>
+    <div class="row"><button class="btn or" data-act="ff" data-f="ulang">Ulangi yang perlu diulang</button><button class="btn" data-go="kuis">Ke Kuis</button></div><div class="row mt"><button class="btn sec" data-act="ff" data-f="all">Acak ulang semua</button><button class="btn sec" data-go="menu">Menu Utama</button></div>`;
+  }else{
+    const id=F.deck[F.i],b=BY[id];
+    body+=`<div class="cnt"><span>Kartu ${F.i+1} dari ${F.deck.length}</span><span class="small">${S.cards[id]==="hafal"?"✓ hafal":S.cards[id]==="ulang"?"↻ ulang":""}</span></div>
+    <div class="dots" aria-hidden="true">${F.deck.map((d,k)=>`<i class="${S.cards[d]==="hafal"?"h":S.cards[d]==="ulang"?"u":""} ${k===F.i?"c":""}"></i>`).join("")}</div>
+    <div class="fc ${F.flip?"flip":""}" id="fc"><button class="face" data-act="flip" aria-label="Kartu: ${esc(b.idn)}. Ketuk untuk membalik."><span class="side front"><span class="badge ${b.g==="ap"?"ap":""}">${GN[b.g]}</span><span class="big">${esc(b.idn)}</span><span class="hint">Letak: ${esc(b.loc)}</span><span class="hint">Ketuk kartu untuk melihat nama Latin</span></span><span class="side back"><span class="big">${esc(b.lat)}</span><span class="hint">Pelafalan: ${esc(b.p)}</span><span class="hint">${esc(b.idn)}</span></span></button></div>
+    <div class="row"><button class="btn sm sec" data-act="fprev" ${F.i===0?"disabled":""} aria-label="Kartu sebelumnya">◀</button><button class="btn sm" data-act="speak" data-b="${id}">🔊 Dengar</button><button class="btn sm sec" data-act="fnext" aria-label="Kartu berikutnya">▶</button></div>
+    <div class="row mt"><button class="btn bad" data-act="mark" data-m="ulang">↻ Perlu diulang</button><button class="btn ok" data-act="mark" data-m="hafal">✓ Sudah hafal</button></div>
+    <p class="small mt" style="text-align:center">Berlatih sendiri atau berpasangan: satu murid menyebut nama Indonesia, temannya menjawab nama Latin.</p>
+    <div class="row mt"><button class="btn sec" data-go="kuis">Ke Kuis</button><button class="btn sec" data-go="menu">Menu Utama</button></div>`;
+  }
+  app.innerHTML=shell("Flashcard Latin",body);
+  const fc=$("#fc");
+  if(fc){let x0=null;fc.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});fc.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60){if(dx<0)fNext();else fPrev();}});}
+}
+function fNext(){if(!F||F.done)return;if(F.i<F.deck.length-1){F.i++;F.flip=false;}else F.done=true;vFlash();}
+function fPrev(){if(!F||F.done||F.i===0)return;F.i--;F.flip=false;vFlash();}
+
+/* ========================= KUIS ========================= */
+let Q=null,LASTRES=null;
+const REGIONS={
+ torso:{vb:"60 0 180 310",ids:["cranium","mandibula","sternum","costae","clavicula","lumbales","sacrum","cervicales"]},
+ arm:{vb:"20 100 130 335",ids:["humerus","radius","ulna","carpi","metacarpi"]},
+ leg:{vb:"70 250 120 350",ids:["femur","patella","tibia","fibula","tarsi","metatarsi","coxae"]}
+};
+function frontPt(id){const p=BY[id].pts.find(p=>p[0]==="f");return p?[p[1],p[2]]:null;}
+function distractors(b,n,key){const same=BONES.filter(x=>x.id!==b.id&&x.g===b.g);const oth=BONES.filter(x=>x.id!==b.id&&x.g!==b.g);return pick(same,Math.min(n,same.length)).concat(pick(oth,Math.max(0,n-same.length))).slice(0,n);}
+function mkMCQ(b,kind){
+  const ds=distractors(b,3);
+  let q,opts,ans;
+  if(kind==="id2la"){q=`Apa nama Latin dari tulang <b>${esc(b.idn)}</b>?`;opts=shuffle([b].concat(ds)).map(x=>({id:x.id,t:x.lat,i:true}));}
+  else if(kind==="la2id"){q=`Apa nama Indonesia dari <em class="lat"><b>${esc(b.lat)}</b></em>?`;opts=shuffle([b].concat(ds)).map(x=>({id:x.id,t:x.idn}));}
+  else{ // img
+    const pt=BONES.find(x=>x.id===b.id).pts[0];const view=pt[0];
+    q=`Tulang yang ditandai dengan titik pada gambar bernama…`;
+    opts=shuffle([b].concat(ds)).map(x=>({id:x.id,t:x.lat,i:true}));
+    return {type:"mcq",max:1,q,opts,ans:b.id,bone:b.id,img:{view,pt:[pt[1],pt[2]]}};
+  }
+  return {type:"mcq",max:1,q,opts,ans:b.id,bone:b.id};
+}
+function mkMatch(n,pool){const bs=pick(pool||BONES,n);return {type:"match",max:n,bones:bs.map(b=>b.id),L:bs.map(b=>b.id),R:shuffle(bs.map(b=>b.id)),pairs:{},sel:null,checked:false};}
+function mkDrag(region,n){const R=REGIONS[region];const ids=pick(R.ids.filter(i=>frontPt(i)),n);return {type:"drag",max:n,region,bones:ids,slots:ids.map(()=>null),chips:shuffle(ids),sel:null,checked:false};}
+function buildQuiz(mode){
+  let items=[];
+  if(mode==="lat"){
+    const bs=pick(BONES,5);const kinds=["img","id2la","la2id","img","id2la"];
+    items=bs.map((b,i)=>mkMCQ(b,kinds[i]));
+    items.push(mkMatch(4));items.push(mkDrag("arm",3));
+  }else{
+    const bs=pick(BONES,10);const kinds=["img","id2la","la2id","img","id2la","la2id","img","id2la","la2id","id2la"];
+    items=bs.map((b,i)=>mkMCQ(b,kinds[i]));
+    items=items.concat([mkMatch(5),mkDrag("torso",5),mkDrag("leg",5)]);
+    items=shuffle(items);
+  }
+  return {mode,items,i:0,done:false,answered:false,review:[]};
+}
+function vKuis(){
+  if(!Q){
+    app.innerHTML=shell("Kuis dan Evaluasi",`<h2>Pilih mode</h2>
+    <div class="card"><b style="font-size:18px">Kuis Latihan</b><p class="small">12 butir: pilihan ganda, mencocokkan, dan seret label pada gambar. Boleh diulang sebanyak-banyaknya.</p><button class="btn block" data-act="qstart" data-m="lat">Mulai Kuis Latihan</button></div>
+    <div class="card mt"><b style="font-size:18px">Evaluasi Akhir</b><p class="small">25 butir (10 pilihan ganda, 1 mencocokkan 5 pasang, 2 seret label masing-masing 5 label). Skor ≥ 75 berarti tuntas.</p><button class="btn or block" data-act="qstart" data-m="eval">Mulai Evaluasi Akhir</button></div>
+    <div class="note mt">Tips: pelajari dulu Peta, Kamus, dan Flashcard sebelum Evaluasi Akhir.</div>
+    <div class="row mt"><button class="btn sec" data-go="flash">Ke Flashcard</button><button class="btn sec" data-go="menu">Menu Utama</button></div>`);
+    return;
+  }
+  const it=Q.items[Q.i],tot=Q.items.length;
+  const head=`<div class="qhead"><span>${Q.mode==="eval"?"Evaluasi Akhir":"Kuis Latihan"}</span><span>Soal ${Q.i+1} dari ${tot}</span></div><div class="bar" style="margin-bottom:12px"><i style="width:${(Q.i)/tot*100}%"></i></div>`;
+  let body="";
+  if(it.type==="mcq")body=qMCQ(it);else if(it.type==="match")body=qMatch(it);else body=qDrag(it);
+  app.innerHTML=shell(Q.mode==="eval"?"Evaluasi Akhir":"Kuis Latihan",head+body);
+  if(it.type==="drag")bindDrag(it);
+}
+function qMCQ(it){
+  const b=BY[it.bone];
+  let img="";
+  if(it.img){img=`<div class="skwrap" style="max-width:240px;margin:0 auto 10px">${skel(it.img.view,{extra:`<g><circle cx="${it.img.pt[0]}" cy="${it.img.pt[1]}" r="11" fill="#f28c28" stroke="#fff" stroke-width="3"/><circle cx="${it.img.pt[0]}" cy="${it.img.pt[1]}" r="3.5" fill="#fff"/></g>`})}</div>`;}
+  let fb="";
+  if(Q.answered){
+    const ok=it._pick===it.ans;
+    fb=`<div class="fb ${ok?"ok":"no"}" role="status"><b>${ok?"Benar!":"Belum tepat."}</b> <em class="lat">${esc(b.lat)}</em> = ${esc(b.idn)}. <br>Letak: ${esc(b.loc)} Fungsi: ${esc(b.fn)}</div><button class="btn block" data-act="qnext">${Q.i===Q.items.length-1?"Lihat hasil ▶":"Lanjut ▶"}</button>`;
+  }
+  return `<span class="qtype">Pilihan ganda</span><h2 style="font-size:20px">${it.q}</h2>${img}${it.opts.map(o=>{let c="";if(Q.answered){if(o.id===it.ans)c="ok";else if(o.id===it._pick)c="no";}return `<button class="opt ${c}" data-act="qpick" data-id="${o.id}" ${Q.answered?"disabled":""}>${o.i?`<em class="lat">${esc(o.t)}</em>`:esc(o.t)}</button>`;}).join("")}${fb}`;
+}
+const PCOL=["#1d4f86","#c76a0c","#2a9d8f","#8e44ad","#c0392b"];
+function qMatch(it){
+  const pairedR=Object.values(it.pairs);
+  const L=it.L.map(id=>{const p=it.pairs[id];const ci=p?it.L.indexOf(id):-1;let c="";if(it.checked)c=p===id?"good":"bad2";return `<button class="mi ${it.sel===id?"sel":""} ${p?"paired":""} ${c}" ${p?`style="background:${PCOL[ci]}"`:""} data-act="mL" data-id="${id}" ${it.checked?"disabled":""}>${esc(BY[id].idn)}</button>`;}).join("");
+  const Rr=it.R.map(id=>{const owner=Object.keys(it.pairs).find(k=>it.pairs[k]===id);const ci=owner?it.L.indexOf(owner):-1;let c="";if(it.checked&&owner)c=owner===id?"good":"bad2";return `<button class="mi ${owner?"paired":""} ${c}" ${owner?`style="background:${PCOL[ci]}"`:""} data-act="mR" data-id="${id}" ${it.checked?"disabled":""}><em class="lat">${esc(BY[id].lat)}</em></button>`;}).join("");
+  // interleave rows: left column items and right column items
+  let cells="";for(let k=0;k<it.L.length;k++){cells+=L.split("</button>")[k]+"</button>"+Rr.split("</button>")[k]+"</button>";}
+  const n=Object.keys(it.pairs).length;
+  let fb="";
+  if(it.checked){
+    const got=it.L.filter(id=>it.pairs[id]===id).length;
+    fb=`<div class="fb ${got===it.max?"ok":"no"}" role="status"><b>Skor soal ini: ${got} dari ${it.max}.</b><br>Jawaban benar:<br>${it.L.map(id=>`• ${esc(BY[id].idn)} = <em class="lat">${esc(BY[id].lat)}</em>`).join("<br>")}</div><button class="btn block" data-act="qnext">${Q.i===Q.items.length-1?"Lihat hasil ▶":"Lanjut ▶"}</button>`;
+  }
+  return `<span class="qtype">Mencocokkan</span><h2 style="font-size:20px">Pasangkan nama Indonesia (kiri) dengan nama Latin (kanan)</h2><p class="small">Ketuk satu nama di kiri, lalu pasangannya di kanan. Ketuk lagi untuk membatalkan.</p><div class="match">${cells}</div>${it.checked?"":`<button class="btn block mt" data-act="mcheck" ${n<it.max?"disabled":""}>Periksa jawaban (${n}/${it.max})</button>`}${fb}`;
+}
+function qDrag(it){
+  const R=REGIONS[it.region];
+  const mk=it.bones.map((id,k)=>{const p=frontPt(id);const v=it.slots[k];let c=v?"has":"";if(it.checked)c=v===id?"good":"bad";return `<g class="mk ${c}" data-slot="${k}"><circle cx="${p[0]}" cy="${p[1]}" r="${it.region==="torso"?10:11}"/><text x="${p[0]}" y="${p[1]}" font-size="${it.region==="torso"?11:12}">${k+1}</text></g>`;}).join("");
+  const free=it.chips.filter(id=>!it.slots.includes(id));
+  let fb="";
+  if(it.checked){const got=it.bones.filter((id,k)=>it.slots[k]===id).length;
+    fb=`<div class="fb ${got===it.max?"ok":"no"}" role="status"><b>Skor soal ini: ${got} dari ${it.max}.</b><br>Jawaban benar:<br>${it.bones.map((id,k)=>`${k+1}. <em class="lat">${esc(BY[id].lat)}</em> (${esc(BY[id].idn)})`).join("<br>")}</div><button class="btn block" data-act="qnext">${Q.i===Q.items.length-1?"Lihat hasil ▶":"Lanjut ▶"}</button>`;}
+  const all=it.slots.every(Boolean);
+  return `<span class="qtype">Seret label pada gambar</span><h2 style="font-size:20px">Beri label pada tulang bernomor</h2><p class="small">Seret nama Latin ke nomor pada gambar. Atau ketuk nama, lalu ketuk nomornya.</p>
+  <div class="skwrap" id="dgimg" style="padding:6px">${skel("f",{vb:R.vb,extra:`<g>${mk}</g>`}).replace('<svg class="skel ','<svg style="height:min(46vh,400px);width:auto;max-width:100%;margin:0 auto" class="skel ')}</div>
+  <div class="tray" id="tray" aria-label="Label tersedia">${free.map(id=>`<span class="lab ${it.sel===id?"sel":""}" data-chip="${id}" role="button" tabindex="0">${esc(BY[id].lat)}</span>`).join("")||'<span class="small">Semua label sudah dipasang.</span>'}</div>
+  <div class="legend">${it.bones.map((id,k)=>{const v=it.slots[k];let c="";if(it.checked)c=v===id?"ok":"no";return `<button class="${c}" data-act="dunset" data-slot="${k}" ${it.checked||!v?"":""} ${it.checked?"disabled":""}><b>${k+1}</b><span class="v">${v?esc(BY[v].lat):"— kosong —"}</span></button>`;}).join("")}</div>
+  ${it.checked?"":`<button class="btn block" data-act="dcheck" ${all?"":"disabled"}>Periksa jawaban</button>`}${fb}`;
+}
+function placeChip(it,id,slot){
+  const old=it.slots[slot];
+  const cur=it.slots.indexOf(id);if(cur>=0)it.slots[cur]=null;
+  it.slots[slot]=id;it.sel=null;
+  vKuis();
+}
+function bindDrag(it){
+  if(it.checked)return;
+  const tray=$("#tray");
+  $$(".lab",tray).forEach(ch=>{
+    ch.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      const id=ch.dataset.chip;let moved=false;const sx=e.clientX,sy=e.clientY;
+      let ghost=null;
+      try{ch.setPointerCapture(e.pointerId);}catch(_){}
+      const mv=ev=>{
+        if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+        moved=true;
+        if(!ghost){ghost=ch.cloneNode(true);ghost.classList.add("ghost");document.body.appendChild(ghost);}
+        ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+        $$(".mk").forEach(m=>m.classList.remove("drop"));
+        const t=document.elementFromPoint(ev.clientX,ev.clientY);const m=t&&t.closest&&t.closest(".mk");if(m)m.classList.add("drop");
+      };
+      const up=ev=>{
+        ch.removeEventListener("pointermove",mv);ch.removeEventListener("pointerup",up);ch.removeEventListener("pointercancel",up);
+        if(ghost)ghost.remove();
+        $$(".mk").forEach(m=>m.classList.remove("drop"));
+        if(!moved){it.sel=it.sel===id?null:id;vKuis();return;}
+        const t=document.elementFromPoint(ev.clientX,ev.clientY);const m=t&&t.closest&&t.closest(".mk");
+        if(m)placeChip(it,id,+m.dataset.slot);
+      };
+      ch.addEventListener("pointermove",mv);ch.addEventListener("pointerup",up);ch.addEventListener("pointercancel",up);
+    });
+    ch.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();it.sel=it.sel===ch.dataset.chip?null:ch.dataset.chip;vKuis();}});
+  });
+  $$(".mk").forEach(m=>m.addEventListener("click",()=>{
+    const k=+m.dataset.slot;
+    if(it.sel)placeChip(it,it.sel,k);
+    else if(it.slots[k]){it.slots[k]=null;vKuis();}
+  }));
+}
+function recordReview(it){
+  if(it.type==="mcq"){const ok=it._pick===it.ans;Q.review.push({got:ok?1:0,max:1,bones:[it.bone],wrong:ok?[]:[it.bone],txt:`${BY[it.bone].lat} = ${BY[it.bone].idn}`});}
+  else if(it.type==="match"){const w=it.L.filter(id=>it.pairs[id]!==id);Q.review.push({got:it.max-w.length,max:it.max,wrong:w,txt:"Mencocokkan: "+it.L.map(id=>BY[id].lat).join(", ")});}
+  else{const w=it.bones.filter((id,k)=>it.slots[k]!==id);Q.review.push({got:it.max-w.length,max:it.max,wrong:w,txt:"Label gambar: "+it.bones.map(id=>BY[id].lat).join(", ")});}
+}
+function finishQuiz(){
+  const got=Q.review.reduce((a,r)=>a+r.got,0),max=Q.review.reduce((a,r)=>a+r.max,0);
+  const score=Math.round(got/max*100);
+  const wrong=[...new Set(Q.review.flatMap(r=>r.wrong))];
+  wrong.forEach(id=>{S.cards[id]="ulang";});
+  S.hist.push({mode:Q.mode,score,got,max,ts:Date.now()});S.hist=S.hist.slice(-30);save();
+  LASTRES={mode:Q.mode,score,got,max,wrong,review:Q.review};
+  Q=null;F=null;
+  go("hasil");
+}
+
+/* ========================= HASIL & PENUTUP ========================= */
+function vHasil(){
+  if(!LASTRES){go("menu");return;}
+  const R=LASTRES,ok=R.score>=75;
+  const refl=S.refl||{};
+  app.innerHTML=shell("Hasil dan Penutup",`<div class="score"><div class="s">${R.mode==="eval"?"Skor Evaluasi Akhir":"Skor Kuis Latihan"}</div><div class="n">${R.score}</div><div class="s">${R.got} dari ${R.max} butir benar</div><span class="pill ${ok?"ok":"no"}">${ok?"Tuntas (≥ 75) 🎉":"Belum tuntas — ayo ulangi!"}</span></div>
+  <h3>Tulang yang perlu diulang</h3>
+  ${R.wrong.length?`<div class="card">${R.wrong.map(id=>`<p style="margin:0 0 6px"><b><em class="lat">${esc(BY[id].lat)}</em></b> — ${esc(BY[id].idn)}</p>`).join("")}<p class="small" style="margin:6px 0 0">Kartu-kartu ini sudah ditandai “perlu diulang” di Flashcard.</p></div>`:`<div class="note">Semua jawabanmu benar. Hebat!</div>`}
+  <h3>Pembahasan</h3>${R.review.map((r,i)=>`<div class="rv ${r.got===r.max?"ok":"no"}"><b>Soal ${i+1}</b> (${r.got}/${r.max}) — ${esc(r.txt)}</div>`).join("")}
+  <h3>Refleksi singkat</h3>
+  <label for="rf1"><b>Bagian yang paling sulit bagimu?</b></label>
+  <textarea id="rf1" placeholder="mis. membedakan tibia dan fibula">${esc(refl.hard||"")}</textarea>
+  <label for="rf2" class="mt" style="display:block"><b>Rencana belajarmu berikutnya?</b></label>
+  <textarea id="rf2" placeholder="mis. mengulang flashcard 10 menit setiap hari">${esc(refl.plan||"")}</textarea>
+  <div class="note mt"><b>Laporkan kepada guru:</b> tunjukkan layar skor ini atau catat skor <b>${R.score}</b> dan tulang yang perlu diulang.</div>
+  <div class="row mt"><button class="btn or" data-act="qretry" data-m="${R.mode}">Ulangi Kuis</button><button class="btn" data-go="flash">Kembali ke Flashcard</button></div>
+  <div class="row mt"><button class="btn sec" data-go="materi">Kembali ke Materi</button><button class="btn sec" data-go="menu">Menu Utama</button></div>
+  <div class="row mt"><button class="btn sec" data-go="tentang">Tentang aplikasi</button><button class="btn sec" data-act="exit">Keluar</button></div>`);
+  ["rf1","rf2"].forEach(i=>$("#"+i).addEventListener("input",()=>{S.refl={hard:$("#rf1").value,plan:$("#rf2").value};save();}));
+}
+function vTentang(){
+  app.innerHTML=shell("Tentang dan Bantuan",`<div style="text-align:center">${LOGO.replace('class="logo"','class="logo" style="width:96px;height:96px"')}<h2 style="margin-bottom:0">SKELEARN</h2><p class="small">Aplikasi Susunan Rangka Manusia · Versi 1.0</p></div>
+  <div class="card"><b>Pengembang</b><p style="margin:4px 0 0">Iluh Putu Narayani, S.Si<br>Guru Biologi (Fase F, Kelas XI)<br>UPT SMA Negeri 2 Luwu Utara</p></div>
+  <h3>Tujuan pembelajaran</h3><ol><li>Mengidentifikasi tulang penyusun rangka aksial dan apendikular.</li><li>Menyebutkan nama Indonesia dan nama Latin tulang-tulang utama.</li><li>Menggunakan istilah Latin tulang secara tepat, lisan maupun tulisan.</li></ol>
+  <h3>Bantuan</h3>
+  <details class="acc"><summary>Bagaimana cara memakai Peta Rangka?</summary><p>Pilih tampak depan atau belakang, lalu ketuk titik oranye. Kartu informasi muncul dari bawah. Ketuk ✕ untuk menutup.</p></details>
+  <details class="acc"><summary>Audio pelafalan tidak bunyi?</summary><p>Audio memakai suara bawaan HP (text-to-speech), sehingga kualitasnya bergantung pada perangkat. Jika tidak tersedia, ikuti petunjuk pelafalan tertulis di bawah nama Latin. Pastikan volume menyala.</p></details>
+  <details class="acc"><summary>Apakah data belajarku tersimpan?</summary><p>Ya, progres, tanda flashcard, daftar istilah pribadi, dan refleksi tersimpan di HP-mu saja dan tidak dikirim ke mana pun. Menghapus data situs/aplikasi di pengaturan HP akan menghapusnya.</p></details>
+  <details class="acc"><summary>Sumber dan lisensi</summary><p>Gambar rangka berupa ilustrasi SVG yang dibuat khusus untuk aplikasi ini. Teks materi disusun ulang dengan kalimat sendiri berdasarkan buku teks Biologi dan rujukan anatomi baku. Nama Latin mengikuti Terminologia Anatomica.</p></details>
+  <details class="acc"><summary>Hapus semua progres</summary><p><button class="btn bad sm" data-act="reset">Hapus progres saya</button></p></details>
+  <p class="mt" style="text-align:center"><b>Terima kasih sudah belajar bersama SKELEARN.</b><br>Kenali tulangmu, kuasai istilah Latinnya!</p>
+  <div class="row mt"><button class="btn" data-go="menu">Menu Utama</button><button class="btn sec" data-go="beranda">Beranda</button></div>`);
+}
+
+/* ========================= EVENT DELEGATION ========================= */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);return;}
+  const hs=e.target.closest(".hs");if(hs&&route()==="peta"){selectBone(hs.dataset.bone);vPeta();return;}
+  const a=e.target.closest("[data-act]");if(!a)return;
+  const act=a.dataset.act,d=a.dataset;
+  switch(act){
+    case"back":if(history.length>1&&route()!=="beranda")history.back();else go("menu");break;
+    case"home":go("menu");break;
+    case"exit":try{window.close();}catch(_){}go("beranda");break;
+    case"mprev":if(MI>0){MI--;vMateri();window.scrollTo(0,0);}break;
+    case"mnext":if(MI<MATERI.length-1){MI++;vMateri();window.scrollTo(0,0);}break;
+    case"pv":PV=d.v;PSEL=null;vPeta();break;
+    case"closesheet":PSEL=null;vPeta();break;
+    case"speak":speak(BY[d.b]);break;
+    case"mine":{const i=S.mine.indexOf(d.b);if(i>=0)S.mine.splice(i,1);else S.mine.push(d.b);save();
+      if(route()==="peta"){const s=$("#sheet");if(s){s.innerHTML=sheetHTML(d.b);fitSheet(false);}}else if(route()==="kamus"){vKamus();}
+      toast(i>=0?"Dihapus dari daftar saya":"Disimpan ke daftar saya");break;}
+    case"kf":KF=d.f;vKamus();break;
+    case"kopen":KOPEN=KOPEN===d.b?null:d.b;kList();break;
+    case"showmap":selectBone(d.b,true);go("peta");break;
+    case"ff":F={filter:d.f,deck:buildDeck(d.f),i:0,flip:false,done:false};vFlash();break;
+    case"flip":F.flip=!F.flip;$("#fc").classList.toggle("flip",F.flip);break;
+    case"fprev":fPrev();break;
+    case"fnext":fNext();break;
+    case"mark":{const id=F.deck[F.i];S.cards[id]=d.m;save();fNext();break;}
+    case"qstart":Q=buildQuiz(d.m);vKuis();break;
+    case"qretry":Q=buildQuiz(d.m);go("kuis");break;
+    case"qpick":{const it=Q.items[Q.i];if(Q.answered)break;it._pick=d.id;Q.answered=true;recordReview(it);vKuis();break;}
+    case"qnext":{Q.answered=false;if(Q.i>=Q.items.length-1)finishQuiz();else{Q.i++;vKuis();}break;}
+    case"mL":{const it=Q.items[Q.i];if(it.checked)break;if(it.pairs[d.id]){delete it.pairs[d.id];it.sel=null;}else it.sel=it.sel===d.id?null:d.id;vKuis();break;}
+    case"mR":{const it=Q.items[Q.i];if(it.checked)break;const owner=Object.keys(it.pairs).find(k=>it.pairs[k]===d.id);
+      if(owner){delete it.pairs[owner];}else if(it.sel){it.pairs[it.sel]=d.id;it.sel=null;}vKuis();break;}
+    case"mcheck":{const it=Q.items[Q.i];it.checked=true;recordReview(it);vKuis();break;}
+    case"dunset":{const it=Q.items[Q.i];if(it.checked)break;it.slots[+d.slot]=null;vKuis();break;}
+    case"dcheck":{const it=Q.items[Q.i];it.checked=true;recordReview(it);vKuis();break;}
+    case"reset":if(confirm("Hapus semua progres belajar di aplikasi ini?")){S={cards:{},mine:[],seen:[],hist:[],refl:null};save();F=null;Q=null;LASTRES=null;toast("Progres dihapus");}break;
+  }
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("hs")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}});
+render();
+
+</script>
+</body>
+</html>
